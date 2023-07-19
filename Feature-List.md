@@ -55,9 +55,10 @@ Methods: GET, POST, DELETE, PUT
 * GET: Logged in patient-users can select from available virtual visit time slots and book a virtual visit.
 
 ## 4. Create a client list:
-Methods: POST, PUT
+Methods: POST, PUT, GET
 
 * POST: Only logged in clinician-users are allowed to create a patient list.  Upon adding creating a new entry in their patient list, the patient will receive an email invitation with a secure code that will alow them to sign up.  Upon sign up,  the patient-user will be "connected" to their clinician and have access to send/receive messages, view their HEP, and book virtual visits.
 * EDIT: Only logged in clinician-users are allowed to Edit a patient list (equivalent to un-following). By "un-following" the patient, the clinician is removing patient access to the clinician via dm or to their virtual visit schedule, but they will still be able to view their HEP.  This is necessary because once a patient has been discharged from therapy, the clinician-patient relationship is over and the clinician can no longer advise them.
+* GET: logged in clinician-users and logged in patient-users can get current client list
 
 # --------------------------------
