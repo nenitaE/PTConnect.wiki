@@ -1,1 +1,1 @@
-![rehabPortal (5)](https://github.com/nenitaE/rehabPortal/assets/71307394/5f40ee0c-96e0-43a1-9c3d-d57e4279ba00)
+![rehabPortal (6)](https://github.com/nenitaE/rehabPortal/assets/71307394/93a23645-239f-4d2e-a944-76b462f0f197)
