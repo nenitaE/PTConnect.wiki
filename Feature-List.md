@@ -6,16 +6,15 @@ It allows _licensed clinicians_ to:
 * communicate with their patients via a secure online portal
 * provide virtual sessions 
 
-It allows _invited patients_ to receive a secure link to their personal portal where they can:
+It allows _patients_ to:
 * view their exercise prescription and click links with video demonstrations of proper technique 
 * send direct messages to their clinicians
-* log their exercise sessions so their clinician can view compliance
-* schedule a virtual session with their clinician if they are struggling with something or having problems with their exercises.  
+* (BONUS)log their exercise sessions so their clinician can view compliance
+* (BONUS)schedule a virtual session with their clinician if they are struggling with something or having problems with their exercises.  
 
 ## New account creation, log in, log out, and guest/demo login
 
 * Users can sign up, log in, and log out.
-     * sign up is through invitation only.  Users will receive a code from their clinician that allows them to sign up.
 * Users can use a demo log in to try the site.
 * Users can't use any features without logging in.
 * When a user logs in they should be directed to a dashboard which will be different based on whether the user is a clinician or a patient.
