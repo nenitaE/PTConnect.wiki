@@ -31,7 +31,7 @@ It allows _patients_ to:
 Methods: POST, PUT, GET
 
 * GET: Only logged in clinician-users can get current patient list with details
-* POST: Logged in clinician-users can add a patient-user to their patient list.  Logged in patient-users can request to add themselves to their clinician's patient list.  
+* POST: Logged in clinician-users can add a patient-user to their patient list.  Logged in patient-users can request to add themselves to their clinician's patient list. (Query the patient list to see if the patient has already been added by the clinician. If not, dm is sent to the clinician requesting that patient be added.) 
 * DELETE: Logged in clinician-users are allowed to remove a patient from their patient list (equivalent to un-following). By "un-following" the patient, the clinician is removing patient access to the clinician via dm or to their virtual visit schedule, but the patient will still be able to view their HEPs (both current and expired).  This is necessary because once a patient has been discharged from therapy, the clinician-patient relationship is over and the clinician can no longer (legally) advise them.
 
 
@@ -52,11 +52,11 @@ Methods: GET, POST, DELETE, PUT
 * DELETE: Logged in clinician-users can delete an HEP
 
 ## 3. Exercises
-Methods: GET, POST, PUT
+Methods: GET, POST, PUT, DELETE
 * GET: Logged in clinician-users can search the db GET the exercises they want to prescribe to their patient based on the injured muscle group/diagnosis. (for example, they can select "shoulder exercises" and it will return a list of shoulder exercises with a description of how to perform the exercise and a video link to a demo)
 * POST: Logged in clinician-users can POST the number of reps and sets for each exercise
 * PUT: Logged in clinician-users can EDIT the number of reps and sets for each exercise
-
+* DELETE: Logged in clinician-users can DELETE an entry in the exercises table
 
 ## 4. Direct message your clinician/patient:
 Methods: GET, POST, DELETE, PUT
