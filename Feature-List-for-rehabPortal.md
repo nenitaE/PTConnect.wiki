@@ -28,10 +28,11 @@ It allows _patients_ to:
 # Features:
 
 ## 1. Create a patient list (connections):
-Methods: GET, POST, DELETE 
+Methods: GET, POST, PUT, DELETE 
 
 * GET: Only logged in clinician-users can get current patient list with details
-* POST: Logged in clinician-users can add a patient-user to their patient list.  Logged in patient-users can request to add themselves to their clinician's patient list. (Query the patient list to see if the patient has already been added by the clinician. If not, dm is sent to the clinician requesting that patient be added.) 
+* POST: Logged in clinician-users can add a patient-user to their patient list (creates a status: active entry on the list).  Logged in patient-users can request to add themselves to their clinician's patient list (creates a status: pending entry on the list). (Query the patient list to see if the patient exists and has status: active (has already been added by the clinician). If not, patient is added with status: pending and dm is sent to the clinician requesting that the patient be verified (set to active). 
+* PUT: Logged in clinician-users can change patient status from pending to active.
 * DELETE: Logged in clinician-users are allowed to remove a patient from their patient list (equivalent to un-following). By "un-following" the patient, the clinician is removing patient access to the clinician via dm or to their virtual visit schedule, but the patient will still be able to view their HEPs (both current and expired).  This is necessary because once a patient has been discharged from therapy, the clinician-patient relationship is over and the clinician can no longer (legally) advise them.
 
 
