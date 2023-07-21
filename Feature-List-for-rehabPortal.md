@@ -60,11 +60,10 @@ Methods: GET, POST, PUT, DELETE
 * DELETE: Logged in clinician-users can DELETE an entry in the exercises table
 
 ## 4. Direct message your clinician/patient:
-Methods: GET, POST, DELETE, PUT
+Methods: GET, POST, DELETE
 
 * GET: Logged in patient-users and clinician-users can fetch messages shared between one another.
 * POST: Logged in patient-users and clinician-users can create a new message and send to one another.
-* PUT: Logged in patient-users and clinician-users can edit the body of a previously created message
 * DELETE: Logged in patient-users and clinician-users can delete a message
 
 
