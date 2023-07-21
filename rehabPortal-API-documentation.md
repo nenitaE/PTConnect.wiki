@@ -110,7 +110,7 @@ Creates a new patient-user, logs them in as the current user, and returns the cu
 * Require Authentication: false
 * Request
   * Method: POST
-  * URL: /api/users
+  * URL: /api/patients
   * Headers:
     * Content-Type: application/json
   * Body:
@@ -182,7 +182,7 @@ Creates a new clinician-user, logs them in as the current user, and returns the 
 * Require Authentication: false
 * Request
   * Method: POST
-  * URL: /api/users
+  * URL: /api/clinicians
   * Headers:
     * Content-Type: application/json
   * Body:
