@@ -28,7 +28,7 @@ It allows _patients_ to:
 # Features:
 
 ## 1. Create a patient list (connections):
-Methods: POST, PUT, GET
+Methods: GET, POST, DELETE 
 
 * GET: Only logged in clinician-users can get current patient list with details
 * POST: Logged in clinician-users can add a patient-user to their patient list.  Logged in patient-users can request to add themselves to their clinician's patient list. (Query the patient list to see if the patient has already been added by the clinician. If not, dm is sent to the clinician requesting that patient be added.) 
