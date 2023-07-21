@@ -1,4 +1,4 @@
-# TASKWABBIT
+# rehabPortal
 
 ## USER AUTHENTICATION/AUTHORIZATION
 
@@ -41,7 +41,7 @@ correct role(s) or permission(s).
 
 ### Log In a User
 
-Logs in a current user with valid credentials and returns the current user's
+Logs in a current user as a patient or clinician.  Requires valid credentials and returns the current user's
 information.
 
 * Require Authentication: false
@@ -55,7 +55,7 @@ information.
     ```json
     {
       "email": "john.smith@gmail.com",
-      "password": "secret password"
+      "password": "password"
     }
     ```
 
@@ -69,7 +69,7 @@ information.
     {
     "email": "john.smith@gmail.com",
     "id": 1,
-    "username": "john"
+    "firstName": "john"
     }
     ```
 
@@ -97,16 +97,15 @@ information.
       "message": "Validation error",
       "statusCode": 400,
       "errors": {
-        "credential": "Email or username is required",
+        "credential": "Email is required",
         "password": "Password is required"
       }
     }
     ```
 
-### Sign Up a User
+### Sign Up a Patient
 
-Creates a new user, logs them in as the current user, and returns the current
-user's information.
+Creates a new patient-user, logs them in as the current user, and returns the current user's information.
 
 * Require Authentication: false
 * Request
@@ -120,11 +119,9 @@ user's information.
     {
       "firstName": "John",
       "lastName": "Smith",
-      "location": "California",
-      "isTasker": True,
       "email": "john.smith@gmail.com",
-      "username": "JohnSmith",
-      "password": "secret password"
+      "profileImage": "url",
+      "password": "password"
     }
     ```
 
@@ -139,10 +136,8 @@ user's information.
       "id": 1,
       "firstName": "John",
       "lastName": "Smith",
-      "location": "California",
-      "isTasker": True,
       "email": "john.smith@gmail.com",
-      "username": "JohnSmith",
+      "profileImage": "url",
       "token": ""
     }
     ```
@@ -163,7 +158,69 @@ user's information.
     }
     ```
 
-* Error response: User already exists with the specified username
+* Error response: Body validation errors
+  * Status Code: 400
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Validation error",
+      "statusCode": 400,
+      "errors": {
+        "email": "Invalid email",
+        "firstName": "First Name is required",
+        "lastName": "Last Name is required"
+      }
+    }
+    ```
+### Sign Up a Clinician
+
+Creates a new clinician-user, logs them in as the current user, and returns the current user's information.
+
+* Require Authentication: false
+* Request
+  * Method: POST
+  * URL: /api/users
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "firstName": "John",
+      "lastName": "Smith",
+      "stateLicenseNumber": "NC123456",
+      "email": "john.smith@gmail.com",
+      "city": "New York",
+      "state": "New York",
+      "profileImage": "url",
+      "password": "password"
+    }
+    ```
+
+* Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "id": 1,
+      "firstName": "John",
+      "lastName": "Smith",
+      "stateLicenseNumber": "NC123456",
+      "email": "john.smith@gmail.com",
+      "city": "New York",
+      "state": "New York",
+      "profileImage": "url",
+      "token": ""
+    }
+    ```
+
+* Error response: User already exists with the specified email
   * Status Code: 403
   * Headers:
     * Content-Type: application/json
@@ -174,7 +231,7 @@ user's information.
       "message": "User already exists",
       "statusCode": 403,
       "errors": {
-        "username": "User with that username already exists"
+        "email": "User with that email already exists"
       }
     }
     ```
@@ -191,24 +248,66 @@ user's information.
       "statusCode": 400,
       "errors": {
         "email": "Invalid email",
-        "username": "Username is required",
         "firstName": "First Name is required",
         "lastName": "Last Name is required",
-        "location": "Location is required"
+        "stateLicenseNumber": "State license number is required",
+        "city": "City is required",
+        "state": "State is required"
       }
     }
     ```
 
-# Task Details 
+# Patient Lists 
 
-## Get all Tasker Details
- * Returns all users/taskers (boolean is true)          
+## Get all Patient List Details
+ * Returns all patients in the current clinician-user's patient list 
 
  * Require Authentication: false
 
  * Request
      * Method: GET
-     * URL: /api/taskers
+     * URL: /api/patientLists/current
+     * Body: none
+ * Successful Response
+     * Status Code: 200
+     * Headers:
+         * Content-Type: application/json
+     * * Body:
+​
+        ```json
+        {
+            "PatientLists":[
+                {
+                    "id": 1,
+                    "clinicianId": 1,
+                    "patientId": 1,
+                    "email": "johndoe@example.com",
+                    "status": "active",
+                    "createdAt": "...",
+                    "updatedAt": "..."
+                },
+                {
+                  "id": 2,
+                    "clinicianId": 1,
+                    "patientId": 7,
+                    "email": "sally@example.com"
+                    "status": "pending",
+                    "createdAt": "...",
+                    "updatedAt": "..."
+                }
+            ]
+        }
+        ```
+
+
+## Get details of a Patient List patient from an id 
+ * Returns all the details of a patient List patient specified by their id. 
+
+ * Require Authentication: false
+
+ * Request
+     * Method: GET
+     * URL: /api/patientLists/:patientListId
      * Body: none
  * Successful Response
      * Status Code: 200
@@ -217,209 +316,144 @@ user's information.
      * * Body:
 ​
         ```json
-        {
-          "Taskers": [
+        
             {
+              "id": 1,
+              "clinicianId": 1,
+              "patientId": 1,
+              "email": "johndoe@example.com",
+              "status": "active",
+              "createdAt": "...",
+              "updatedAt": "...",
+              "Patient": {
                 "id": 1,
                 "firstName": "John",
                 "lastName": "Doe",
-                "username": "johndoe",
-                "phone": 123456789,
-                "location": "San Francisco",
                 "email": "johndoe@example.com",
-                "isTasker": true,
+                "profileImage": "url",
                 "createdAt": "2023-06-21 20:39:36",
-                "updatedAt": "2023-06-21 20:39:36",
-                "tasks": [
-                {
-                  "id": 1,
-                  "taskTypeId": 1,
-                  "title": "New Task",
-                  "description": "Description of the new task",
-                  "totalPrice": 123,
-                  "location": "San Francisco",
-                  "task_date": "2023-06-21 20:39:36",
-                  "user_id": 1,
-                  "tasker_id": 2,
-                  "createdAt": "2023-06-21 20:39:36",
-                  "updatedAt": "2023-06-21 20:39:36"
-                },
-                  //... more tasks
-                ],
-                "reviews": [
-                {
-                  "id": 1,
-                  "description": "Great job",
-                  "rating": 4.5,
-                  "user_id": 2,
-                  "tasker_id": 1,
-                  "createdAt": "2023-06-21 20:39:36",
-                  "updatedAt": "2023-06-21 20:39:36"
-                },
-                  //... more reviews
-                ],
-                "taskerTaskTypes": [
-                {
-                  "id": 1,
-                  "hourlyRate": 25,
-                  "tasker_id": 1,
-                  "taskType_id": 1,
-                  "createdAt": "2023-06-21 20:39:36",
-                  "updatedAt": "2023-06-21 20:39:36",
-                  "taskType": {
-                      "id": 1,
-                      "type": "Plumbing",
-                      "createdAt": "2023-06-21 20:39:36",
-                      "updatedAt": "2023-06-21 20:39:36"
-                  }
-                },
-                  //... more taskerTaskTypes
-                ]
-            },
-            //... more taskers
-          ]
-          }    
-          ```
-
-    
-
-## Create a New Task 
- * Creates and returns a new task
-
- * Require Authentication: true
-
- * Request
-     * Method: POST
-     * URL: /api/tasks
-     * Body: 
-          ```json
-            { 
-                "taskTypeId": 1, 
-                "title": "New Task",
-                "description": "Description of the new task", 
-                "totalPrice": 123, 
-                "location": "San Francisco", 
-                "task_date": "2023-06-21 20:39:36", 
-                "user_id": 1,
-                "tasker_id": 2 
-            }    
-        ```
- * Successful Response
-     * Status Code: 200
-     * Headers:
-         * Content*Type: application/json
-     * Body:
-        ```json
-        {
-            "id": 1,
-            "taskTypeId": 1,
-            "title": "New Task",
-            "description": "Description of the new task",
-            "totalPrice": 123,
-            "location": "San Francisco",
-            "task_date": "2023-06-21 20:39:36",
-            "user_id": 1,
-            "tasker_id": 2,
-            "createdAt": "2023-06-21 20:39:36",
-            "updatedAt": "2023-06-21 20:39:36"
-          }    
-        ```
-
- * Error Response: Body validation error
-     * Status Code: 400
-     * Headers:
-          * Content-Type: application/json
-          * Body:
-              ```json
-              {
-                "message": "Validation Error",
-                "statusCode": 400,
-                "errors": {
-                  "taskTypeId": "Task type is required",
-                  "title": "Task title is required",
-                  "description": "Task description is required",
-                  "totalPrice": "Task total price is required",
-                  "location": "Task location is required",
-                  "task_date": "Task date is required",
-                }
-              }    
-            ```
-
- ### Validations
- *Scheduling Conflicts: 
- When a new task is being created or an existing one is being updated, check if the tasker already has a task assigned at that specific date. 
- Query the tasks assigned to the tasker on the specified date. If any task exists, it's a scheduling conflict.
-
- *Maximum Task Limit: Whenever a new task is being created, check if the tasker already has 8 tasks assigned for any date. 
- If yes, then do not allow more tasks to be assigned.
-
- *Bookings/Tasks in the Past
- * also want to check that the proposed task date is in the future, not the past. 
- * limit the workload of a tasker, a tasker can have up to 8 tasks per day 
-
-## GET "/api/tasks/current  get all tasks of current user
-Tip: JOIN Tasks, TaskType, Users
- Will need joins. We want to return detailed task information, such as task date stored in the Tasks table as task_date, location(from Task table) and Tasker(from users table)
- * Returns all tasks of the current user.
-
- * Require Authentication:true
- * Request
-     * Method: GET
-     * URL: /api/tasks/current
-     * Body: none
- * Successful Response
-     * Status Code: 200
-     * Headers:
-         * Content-Type: application/json
-     * Body:
-        ```json
-        {
-          "Tasks": [
-            {
-              "id": 1,
-              "taskTypeId": 2,
-              "title": "Task title",
-              "description": "Task description",
-              "totalPrice": 100.00,
-              "location": "123 Task Street",
-              "task_date": "2023-06-22 10:30:00",
-              "user_id": 1,
-              "tasker_id": 2,
-              "TaskType": {
-                "id": 2,
-                "type": "Cleaning"
+                "updatedAt": "2023-06-21 20:39:36"
               },
-              "Tasker": {
-                "id": 2,
-                "firstName": "John",
-                "lastName": "Doe",
-                "username": "johndoe",
-                "email": "johndoe@email.com",
-                "isTasker": true
-              }
-            }
-          ]
-        }    
+              "ExercisePrescriptions": [
+                {
+                  "id": 1,
+                  "clinicianId": 1,
+                  "patientId": 1,
+                  "title": "Rotator Cuff Phase 1",
+                  "dailyFrequency": 3,
+                  "weeklyFrequency": 5,
+                  "status": "current",
+                  "createdAt": "2023-06-21 20:39:36",
+                  "updatedAt": "2023-06-21 20:39:36"
+                },
+                  //... more exercisePrescriptions
+                ],
+                "Exercises": [
+                {
+                  "id": 1,
+                  "exercisePrescriptionId": 1,
+                  "name": "Scapular retraction",
+                  "exerciseData": "exerciseDB API response object",
+                  "images": "url",
+                  "sets": 1,
+                  "reps": 10,
+                  "notes": "only go through partial ROM if you experience pain",
+                  "holdTime": 1,
+                  "createdAt": "2023-06-21 20:39:36",
+                  "updatedAt": "2023-06-21 20:39:36"
+                },
+                  //... more exercises
+                ],
+                "messages": [
+                {
+                  "id": 1,
+                  "patientId": 1,
+                  "clinicianId": 1,
+                  "senderIsClinician": false,
+                  "body": "Hi Dr. Dre.  I'm excited to start my therapy program",
+                  "createdAt": "2023-06-21 20:39:36",
+                  "updatedAt": "2023-06-21 20:39:36"
+                },
+                  //... more messages
+                ],
+          }    
         ```
 
-## Edit A Task
- Tip: Query only Task Table
- Update and return an existing task
+
+## Create a Patient List
+Creates and returns a new patient list.
+
+* Require Authentication: true
+* Request
+  * Method: POST
+  * URL: /api/patientLists
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+​
+    ```json
+    {
+      "id": 1,
+      "clinicianId": 1,
+      "patientId": 7,
+      "email": "sally@example.com",
+      "status": "pending"
+    }
+    ```
+
+* Successful Response
+  * Status Code: 201
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+​
+    ```json
+    {
+      "id": 1,
+      "clinicianId": 1,
+      "patientId": 7,
+      "email": "sally@example.com",
+      "status": "active",
+      "createdAt": "...",
+      "updatedAt": "..."
+    }
+    ```
+
+* Error Response: Body validation error
+  * Status Code: 400
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Validation Error",
+      "statusCode": 400,
+      "errors": {
+        "email": "Email is required",
+        "status": "Status is required"
+      }
+    }
+    ```
+
+## Edit Patient List
+ Update and return an existing patient list
 
  * Require Authentication:true
+ * Require proper authorization: patient list must belong to the current user
  * Request
      * Method: PUT
-     * URL: /api/tasks/:taskId
+     * URL: /api/patientLists/:patientListId
+     * Headers:
+      * Content-Type: application/json
      * Body: 
           ```json
           { 
-              "taskTypeId": 2, 
-              "title": "Updated Task",
-              "description": "Updated description of the task", 
-              "totalPrice": 150, 
-              "location": "California", 
-              "task_date": "2023-06-22", 
-              "tasker_id": 3 
+            "id": 1,
+            "clinicianId": 1,
+            "patientId": 7,
+            "email": "sally@example.com",
+            "status": "active"
           }
           ```
 
@@ -431,14 +465,10 @@ Tip: JOIN Tasks, TaskType, Users
           ```json
           {
             "id": 1,
-            "taskTypeId": 2,
-            "title": "Updated Task",
-            "description": "Updated description of the task",
-            "totalPrice": 150,
-            "location": "San Jose",
-            "task_date": "2023-06-22",
-            "user_id": 1,
-            "tasker_id": 3,
+            "clinicianId": 1,
+            "patientId": 7,
+            "email": "sally@example.com",
+            "status": "active",
             "createdAt": "2023-06-21 20:39:36",
             "updatedAt": "2023-06-22 20:39:36"
           }
@@ -454,336 +484,789 @@ Tip: JOIN Tasks, TaskType, Users
             "message": "Validation Error",
             "statusCode": 400,
             "errors": {
-              "taskTypeId": "Task type is required",
-              "title": "Task title is required",
-              "description": "Task description is required",
-              "totalPrice": "Task total price is required",
-              "location": "Task location is required",
-              "task_date": "Task date is required",
-              "tasker_id": "Tasker ID is required"
+              "clinicianId": "ClinicianId is required",
+              "patientId": "PatientId is required",
+              "email": "Email is required",
+              "status": "Status is required"
             }
           }
           ```
 
- ### Validations
- Scheduling Conflicts: 
- When a new task is being created or an existing one is being updated, check if the tasker already has a task assigned at that specific date. 
- Query the tasks assigned to the tasker on the specified date. If any task exists, it's a scheduling conflict.
-
- Maximum Task Limit: Whenever a new task is being created, check if the tasker already has 8 tasks assigned for any date. 
- If yes, then do not allow more tasks to be assigned.
-
- Bookings/Tasks in the Past
- * also want to check that the proposed task date is in the future, not the past. 
- * limit the workload of a tasker, a tasker can have up to 8 tasks per day 
-
-
-Bonus Taking into ACCOUNT TIME! 
-
-
-
-## Delete A Task
- Deletes a specific task.
-
- Require Authentication: true
-
- * Request
-    * Method: DELETE
-    * URL: /api/tasks/:taskId
-    * Body: none
-
- * Successful Response
-
-    * Status Code: 200
-    * Headers:
-        Content-Type: application/json
-    * Body:
-        ```json
-        {
-            "message": "Task successfully deleted."
-        }
-        ```
-
-# Task Types 
-
-## Get all TaskTypes
-​
-Returns all the taskTypes.
-​
-* Require Authentication: false
-* Request
-    * Method: GET
-    * URL: /api/taskTypes
-    * Body: none
-​
-* Successful Response
-    * Status Code: 200
-    * Headers:
-        * Content-Type: application/json
-    * Body:
-​
-        ```json
-        {
-            "TaskTypes":[
-                {
-                    "id": 1,
-                    "type": "General Mounting",
-                    "createdAt": "",
-                    "updatedAt": "",
-                }
-            ]
-        }
-        ```
-
-
-# Reviews 
-
-## Get All Reviews of the Current User
-Get all Reviews written by the current user.
-
-Require Auth: true
-
-* Request:
-  * Method: Get
-  * URL: /api/reviews/current
-  * Body: none
-
-* Successful Response
-
-  * Status Code: 200
-
-Headers:
-  Content-Type: application/json
-
-## Get all Reviews by a Tasker's id 
-Returns all the reviews that belong to a tasker specified by id.
-
-Require Authentication: false
-
-* Request
-  * Method: GET
-  * URL: /api/taskers/:tasker_id/reviews
-  * Body: none
-
-* Successful Response
-
-  * Status Code: 200
+* Error response: Couldn't find a Patient List with the specified id
+  * Status Code: 404
   * Headers:
-  * Content-Type: application/json
-
-## Create a Review for a Tasker based on the Tasker's id
-Create and return a new review for a Tasker specified by id.
-
-Require Authentication: true
-
-* Request
-  * Method: POST
-  * URL: /api/taskers/:tasker_id/reviews
-  * Headers:
-      * Content-Type: application/json
+    * Content-Type: application/json
   * Body:
 
     ```json
     {
-      "review": "This was an awesome tasker!",
-      "stars": 5,
+      "message": "Patient List couldn't be found",
+      "statusCode": 404
     }
     ```
 
-## Edit a Review
-Update and return an existing review.
+### Delete a Patient List
 
-Require Authentication: true
+Deletes an existing patient list.
 
-Require proper authorization: Review must belong to the current user
-
-* Request
-  * Method: PUT
-  * URL: /api/reviews/:reviewId
-  * Headers:
-      * Content-Type: application/json
-
-## Delete a Review 
-Delete an existing review.
-
-Require Authentication: true
-
-Require proper authorization: Review must belong to the current user
-
+* Require Authentication: true
+* Require proper authorization: Patient list must belong to the current user
 * Request
   * Method: DELETE
-  * URL: /api/reviews/:reviewId
+  * URL: /api/patientLists/:patientListId
   * Body: none
 
 * Successful Response
   * Status Code: 200
   * Headers:
-      * Content-Type: application/json
+    * Content-Type: application/json
+  * Body:
 
-# Tasker profile
-A logged in tasker can manage their tasktypes in their tasker profile
+    ```json
+    {
+      "message": "Successfully deleted",
+      "statusCode": 200
+    }
+    ```
 
-## Get all tasktypes for the current tasker
+* Error response: Couldn't find a Patient List with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
 
-Require Auth: true
+    ```json
+    {
+      "message": "Patient List couldn't be found",
+      "statusCode": 404
+    }
+    ```
 
-Require proper authorization: Profile must belong to the current user/tasker
 
-* Request
-  * Method: GET
-  * URL: /api/taskerTaskTypes/current
-  * Body: none
+## Exercise Prescriptions (HEP--home exercise program/prescription)
 
-* Successful Response
+### Get all Exercise Prescriptions of the Current User
+  * Returns all the Exercise Prescriptions prescribed to the current patient-user
+
+  * Require Authentication: true
+  * Request
+      * Method: GET
+      * URL: /api/exercisePrescriptions
+      * Body: none
+
+  * Successful Response
   * Status Code: 200
   * Headers:
-      * Content-Type: application/json
-      * Body:
-  ​
+    * Content-Type: application/json
+  * Body:
+
           ```json
-          {
-            "TaskerTaskTypes": [
+            { 
+                "ExercisePrescriptions": [
                 {
-                    "createdAt": "2023-06-26T18:00:34.700804",
-                    "email": "demo@aa.io",
-                    "firstName": "Demo",
+                  "id": 1,
+                  "clinicianId": 1,
+                  "patientId": 1,
+                  "title": "Rotator Cuff Phase 1",
+                  "dailyFrequency": 3,
+                  "weeklyFrequency": 5,
+                  "status": "current",
+                  "createdAt": "2023-06-21 20:39:36",
+                  "updatedAt": "2023-06-21 20:39:36",
+                  "Patient": {
                     "id": 1,
-                    "isTasker": true,
-                    "lastName": "Lition",
-                    "location": "California",
-                    "phone": 1234567890,
-                    "reviews": [
-                        {
-                            "description": "Tasker was very 
-                            professional and worked fast.  
-                            Left a scuff mark on my wall.",
-                            "rating": 4.0,
-                            "tasker_id": 1,
-                            "user_id": 2
-                        },...
-                    ],
-                    "taskerTaskTypes": [
-                        {
-                            "createdAt": "2023-06-26T18:00:34.716441",
-                            "hourlyRate": 45,
-                            "taskType_id": 2,
-                            "tasker_id": 1,
-                            "updatedAt": "2023-06-26T18:00:34.716442"
-                        },...
-                    ],
-                    "tasks": [
-                        {
-                            "createdAt": "2023-06-26T18:00:34.706451",
-                            "description": "Stand in a looooong
-                             line to get me some icecream any flavor",
-                            "id": 1,
-                            "location": "California",
-                            "taskTypeId": 4,
-                            "task_date": "2023-06-21",
-                            "tasker_id": 2,
-                            "title": "Get icecream from popular 
-                            icecream place",
-                            "totalPrice": 130.65,
-                            "updatedAt": "2023-06-26T18:00:34.706454",
-                            "user_id": 1
-                        },...
-                    ],
-                    "updatedAt": "2023-06-26T18:00:34.700809",
-                    "username": "demo"
-                }
-            ]
-          }
-          ```
+                    "firstName": "John",
+                    "lastName": "Smith",
+                    "email": "johndoe@example.com",
+                    "profileImage": "url"
+                  },
+                  "Exercises": [
+                  {
+                    "id": 1,
+                    "exercisePrescriptionId": 1,
+                    "name": "Scapular retraction",
+                    "exerciseData": "exerciseDB API response object",
+                    "images": "url",
+                    "sets": 1,
+                    "reps": 10,
+                    "notes": "only go through partial ROM if you experience pain",
+                    "holdTime": 1,
+                    "createdAt": "2023-06-21 20:39:36",
+                    "updatedAt": "2023-06-21 20:39:36"
+                  },
+                    //... more exercises
+                  ],
+                },
+                  //... more exercisePrescriptions
+                ]
+            }    
+        ```
+### Get all Exercise Prescriptions of a patient by patient id
+  * Returns all the Exercise Prescriptions prescribed to a patient specified by patient id.
 
-## Add a new TaskType 
-Tasker can select and add a new tasktype they would like to perform.  (This will create a new row in the TaskerTaskTypes table.)
+  * Require Authentication: false
+  * Request
+      * Method: GET
+      * URL: /api/patients/:patientId/exercisePrescriptions
+      * Body: none
 
-Require Auth: true
-
-* Request
-  * Method: POST
-  * URL: /api/taskerTaskTypes
+  * Successful Response
+  * Status Code: 200
   * Headers:
+    * Content-Type: application/json
+  * Body:
+
+          ```json
+            { 
+                "ExercisePrescriptions": [
+                {
+                  "id": 1,
+                  "clinicianId": 1,
+                  "patientId": 1,
+                  "title": "Rotator Cuff Phase 1",
+                  "dailyFrequency": 3,
+                  "weeklyFrequency": 5,
+                  "status": "current",
+                  "createdAt": "2023-06-21 20:39:36",
+                  "updatedAt": "2023-06-21 20:39:36",
+                  "Patient": {
+                    "id": 1,
+                    "firstName": "John",
+                    "lastName": "Smith",
+                    "email": "johndoe@example.com",
+                    "profileImage": "url"
+                  },
+                  "Exercises": [
+                  {
+                    "id": 1,
+                    "exercisePrescriptionId": 1,
+                    "name": "Scapular retraction",
+                    "exerciseData": "exerciseDB API response object",
+                    "images": "url",
+                    "sets": 1,
+                    "reps": 10,
+                    "notes": "only go through partial ROM if you experience pain",
+                    "holdTime": 1,
+                    "createdAt": "2023-06-21 20:39:36",
+                    "updatedAt": "2023-06-21 20:39:36"
+                  },
+                    //... more exercises
+                  ],
+                },
+                  //... more exercisePrescriptions
+                ]
+            }    
+        ```
+ * Error response: Couldn't find a patient with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Patient couldn't be found",
+      "statusCode": 404
+    }
+    ```
+### Create An Exercise Prescription for a patient based on the patient's id
+  * Creates and returns a new Exercise Prescription for a patient specified by patient id.
+
+  * Require Authentication: true
+  * Request
+    * Method: POST
+    * URL: /api/patients/:patientId/exercisePrescriptions
+    * Headers:
       * Content-Type: application/json
     * Body:
-        ```json
-        {
-            "hourlyRate": 50,
-            "tasker_id": 1,
-            "taskType_id": 1
-        }
+
+      ```json
+      { 
+        "clinicianId": 1,
+        "patientId": 1,
+        "title": "Rotator Cuff Phase 1",
+        "dailyFrequency": 3,
+        "weeklyFrequency": 5,
+        "status": "current"
+      }
+      ```
+    * Successful Response
+    * Status Code: 201
+    * Headers:
+      * Content-Type: application/json
+    * Body:
+
+          ```json
+            { 
+              "clinicianId": 1,
+              "patientId": 1,
+              "title": "Rotator Cuff Phase 1",
+              "dailyFrequency": 3,
+              "weeklyFrequency": 5,
+              "status": "current",
+              "createdAt": "2023-06-21 20:39:36",
+              "updatedAt": "2023-06-21 20:39:36",
+            }   
         ```
+ * Error Response: Body validation errors
+  * Status Code: 400
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Validation error",
+      "statusCode": 400,
+      "errors": {
+        "title": "Title is required",
+        "dailyFrequency": "Daily frequency must be an integer.",
+        "weeklyFrequency": "Weekly frequency must be an integer.",
+        "status": "Status is required."
+      }
+    }
+    ```
+ 
+ * Error response: Couldn't find a patient with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Patient couldn't be found",
+      "statusCode": 404
+    }
+    ```
+### Edit An Exercise Prescriptions
+  * Updates and returns an existing Exercise Prescription
+
+  * Require Authentication: true
+  * Require proper authorization: Exercise Prescription must belong to the current clinician-user
+  * Request
+    * Method: PUT
+    * URL: /api/exercisePrescriptions/:exercisePrescriptionId
+    * Headers:
+      * Content-Type: application/json
+    * Body:
+
+      ```json
+      { 
+        "clinicianId": 1,
+        "patientId": 1,
+        "title": "Rotator Cuff Phase 1",
+        "dailyFrequency": 1,
+        "weeklyFrequency": 3,
+        "status": "current"
+      }
+      ```
+    * Successful Response
+    * Status Code: 201
+    * Headers:
+      * Content-Type: application/json
+    * Body:
+
+          ```json
+            { 
+              "clinicianId": 1,
+              "patientId": 1,
+              "title": "Rotator Cuff Phase 1",
+              "dailyFrequency": 1,
+              "weeklyFrequency": 3,
+              "status": "current",
+              "createdAt": "2023-06-21 20:39:36",
+              "updatedAt": "2023-06-21 20:39:36",
+            }   
+        ```
+ * Error Response: Body validation errors
+  * Status Code: 400
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Validation error",
+      "statusCode": 400,
+      "errors": {
+        "title": "Title is required",
+        "dailyFrequency": "Daily frequency must be an integer.",
+        "weeklyFrequency": "Weekly frequency must be an integer.",
+        "status": "Status is required."
+      }
+    }
+    ```
+ 
+ * Error response: Couldn't find an exercise prescription with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Exercise Prescription couldn't be found",
+      "statusCode": 404
+    }
+    ```
+### Delete An Exercise Prescription
+  * Deletes an existing Exercise Prescription
+
+  * Require Authentication: true
+  * Require proper authorization: Exercise Prescription must belong to the current clinician-user
+  * Request
+    * Method: DELETE
+    * URL: /api/exercisePrescriptions/:exercisePrescriptionId
+    * Headers:
+      * Content-Type: application/json
+    * Body: none
+
   * Successful Response
-     * Status Code: 200
-     * Headers:
-         * Content*Type: application/json
-     * * Body:
-        ```json
-        {
-            "createdAt": "2023-06-26T23:58:09.401365",
-            "hourlyRate": 50,
-            "taskType_id": 1,
-            "tasker_id": 1,
-            "updatedAt": "2023-06-26T23:58:09.401382"
-        }
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    { 
+      "message": "Successfully deleted",
+      "statusCode": 200
+    }   
+    ```
+
+ * Error response: Couldn't find an exercise prescription with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Exercise Prescription couldn't be found",
+      "statusCode": 404
+    }
+    ```
+## Exercises 
+
+### Get all Exercises of the Current User
+  * Returns all the Exercises belonging to the current user
+
+  * Require Authentication: true
+  * Request
+      * Method: GET
+      * URL: /api/exercises/current
+      * Body: none
+
+  * Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      { 
+        "Exercises": [
+            {
+              "id": 1,
+              "exercisePrescriptionId": 1,
+              "name": "Scapular retraction",
+              "exerciseData": "exerciseDB API response object",
+              "images": "url",
+              "sets": 1,
+              "reps": 10,
+              "notes": "only go through partial ROM if you experience pain",
+              "holdTime": 1,
+              "createdAt": "2023-06-21 20:39:36",
+              "updatedAt": "2023-06-21 20:39:36"
+            },
+              //... more exercises
+            ]
+      }    
+    ```
+### Get all Exercises of an Exercise Prescription based on Exercise Prescription id
+  * Returns all the Exercises of an Exercise Prescription specified by exercise prescription id.
+
+  * Require Authentication: false
+  * Request
+      * Method: GET
+      * URL: /api/exercisePrescriptions/:exercisePrescriptionId/exercises
+      * Body: none
+
+  * Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      { 
+          "Exercises": [
+            {
+              "id": 1,
+              "exercisePrescriptionId": 1,
+              "name": "Scapular retraction",
+              "exerciseData": "exerciseDB API response object",
+              "images": "url",
+              "sets": 1,
+              "reps": 10,
+              "notes": "only go through partial ROM if you experience pain",
+              "holdTime": 1,
+              "createdAt": "2023-06-21 20:39:36",
+              "updatedAt": "2023-06-21 20:39:36"
+            },
+            {
+              "id": 5,
+              "exercisePrescriptionId": 1,
+              "name": "internal rotation",
+              "exerciseData": "exerciseDB API response object",
+              "images": "url",
+              "sets": 1,
+              "reps": 10,
+              "notes": "only go through partial ROM if you experience pain",
+              "holdTime": 1,
+              "createdAt": "2023-06-21 20:39:36",
+              "updatedAt": "2023-06-21 20:39:36"
+            },
+              //... more exercises
+            ]
+      }    
+    ```
+ * Error response: Couldn't find an exercise prescription with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Exercise Prescription couldn't be found",
+      "statusCode": 404
+    }
+    ```
+
+### Create An Exercise for an Exercise Prescription based on the exercise prescription's id
+  * Creates and returns a new Exercise for an Exercise Prescription specified by exercise prescription id.
+
+  * Require Authentication: true
+  * Request
+    * Method: POST
+    * URL: /api/exercisePrescriptions/:exercisePrescriptionId/exercises
+    * Headers:
+      * Content-Type: application/json
+    * Body:
+
+      ```json
+      { 
+        "exercisePrescriptionId": 1,
+        "name": "Scapular retraction",
+        "exerciseData": "exerciseDB API response object",
+        "images": "url",
+        "sets": 1,
+        "reps": 10,
+        "notes": "only go through partial ROM if you experience pain",
+        "holdTime": 1
+      }
+      ```
+    * Successful Response
+    * Status Code: 201
+    * Headers:
+      * Content-Type: application/json
+    * Body:
+
+          ```json
+            { 
+              "id": 1,
+              "exercisePrescriptionId": 1,
+              "name": "Scapular retraction",
+              "exerciseData": "exerciseDB API response object",
+              "images": "url",
+              "sets": 1,
+              "reps": 10,
+              "notes": "only go through partial ROM if you experience pain",
+              "holdTime": 1,
+              "createdAt": "2023-06-21 20:39:36",
+              "updatedAt": "2023-06-21 20:39:36",
+            }   
         ```
-  * Error Response: Body validation error
-     * Status Code: 400
-     * Headers:
-          * Content-Type: application/json
-          * Body:
-              ```json
-              {
-                "message": "Tasker is already assigned 
-                 this tasktype",
-                "statusCode": 400
-              }    
-            ```
-​
-
-## Edit a TaskType 
-Returns a list of tasktypes the current logged in tasker is willing to perform and allows the current tasker to update their hourlyrate for any of the listed taskstypes (updates hourlyrate in TaskerTaskTypes table).
-
-Require Authentication: true
-
-* Request
-  * Method: PUT
-  * URL: /api/taskerTaskTypes/:tasker_id
+ * Error Response: Body validation errors
+  * Status Code: 400
   * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Validation error",
+      "statusCode": 400,
+      "errors": {
+        "name": "Name is required",
+        "sets": "Sets must be an integer.",
+        "reps": "Reps must be an integer.",
+        "holdTime": "Hold time must be an integer."
+      }
+    }
+    ```
+ 
+ * Error response: Couldn't find an exercise prescription with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Exercise prescription couldn't be found",
+      "statusCode": 404
+    }
+    ```
+### Edit An Exercise
+  * Updates and returns an existing Exercise
+
+  * Require Authentication: true
+  * Require proper authorization: Exercise Prescription must belong to the current clinician-user
+  * Request
+    * Method: PUT 
+    * URL: /api/exercises/:exerciseId
+    * Headers:
       * Content-Type: application/json
+    * Body:
 
-## Delete a TaskType
-Delete a tasktype that the tasker is no longer willing to perform (deletes the tasktypeId from the TaskerTaskTypes table and should also remove the associated hourlyrate from the TaskerTaskTypes table).
+      ```json
+      { 
+        "exercisePrescriptionId": 1,
+        "name": "Scapular retraction",
+        "exerciseData": "exerciseDB API response object",
+        "images": "url",
+        "sets": 2,
+        "reps": 15,
+        "notes": "only go through partial ROM if you experience pain",
+        "holdTime": 1
+      }
+      ```
+    * Successful Response
+    * Status Code: 201
+    * Headers:
+      * Content-Type: application/json
+    * Body:
 
-Require Authentication: true
+      ```json
+        { 
+          "exercisePrescriptionId": 1,
+          "name": "Scapular retraction",
+          "exerciseData": "exerciseDB API response object",
+          "images": "url",
+          "sets": 2,
+          "reps": 15,
+          "notes": "only go through partial ROM if you experience pain",
+          "holdTime": 1,
+          "createdAt": "2023-06-21 20:39:36",
+          "updatedAt": "2023-06-21 20:39:36",
+        }   
+      ```
+ * Error Response: Body validation errors
+  * Status Code: 400
+  * Headers:
+    * Content-Type: application/json
+  * Body:
 
-* Request
-  * Method: DELETE
-  * URL: /api/taskerTaskTypes/:taskType_id
-  * Body: none
+    ```json
+    {
+      "message": "Validation error",
+      "statusCode": 400,
+      "errors": {
+        "name": "Name is required",
+        "sets": "Sets must be an integer.",
+        "reps": "Reps must be an integer.",
+        "holdTime": "Hold time must be an integer."
+      }
+    }
+    ```
+ 
+ * Error response: Couldn't find an exercise with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
 
-* Successful Response
+    ```json
+    {
+      "message": "Exercise couldn't be found",
+      "statusCode": 404
+    }
+    ```
+### Delete An Exercise 
+  * Deletes an existing Exercise
+
+  * Require Authentication: true
+  * Require proper authorization: Exercise must belong to the current clinician-user
+  * Request
+    * Method: DELETE
+    * URL: /api/exercises/:exerciseId
+    * Headers:
+      * Content-Type: application/json
+    * Body: none
+
+  * Successful Response
   * Status Code: 200
   * Headers:
-      * Content-Type: application/json
+    * Content-Type: application/json
+  * Body:
 
+    ```json
+    { 
+      "message": "Successfully deleted",
+      "statusCode": 200
+    }   
+    ```
 
-## Payments (***BONUS***)
-Returns the payment details for task by taskId
-Require Authentication: true (both the user and tasker can view)
+ * Error response: Couldn't find an exercise with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
 
-* Request
-  * Method: GET
-  * URL: /api/payments/:task_id
-  * Body: none
+    ```json
+    {
+      "message": "Exercise couldn't be found",
+      "statusCode": 404
+    }
+    ```
+## Messages
 
-* Successful Response
+### Get all Messages of the Current User
+  * Returns all the Messages belonging to the current user
+
+  * Require Authentication: true
+  * Request
+      * Method: GET
+      * URL: /api/messages/current
+      * Body: none
+
+  * Successful Response
   * Status Code: 200
   * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      { 
+        "Messages": [
+            {
+              "id": 1,
+              "clinicianId": 1,
+              "patientId": 1,
+              "senderIsClinician": false,
+              "body": "Dr. the exercises are really helping my shoulder!  Thank you!",
+              "createdAt": "2023-06-21 20:39:36",
+              "updatedAt": "2023-06-21 20:39:36"
+            },
+              //... more messages
+            ]
+      }    
+    ```
+
+### Create A Message based on the sender's id
+  * Creates and returns a new Message specified by sender's id.
+
+  * Require Authentication: true
+  * Request
+    * Method: POST
+    * URL: /api/patients/:patientId/messages
+    * URL: /api/clinicians/:clinicianId/messages
+    * Headers:
       * Content-Type: application/json
+    * Body:
 
+      ```json
+      { 
+        "clinicianId": 1,
+        "patientId": 1,
+        "senderIsClinician": false,
+        "body": "Dr. the exercises are really helping my shoulder!  Thank you!"
+      }
+      ```
+    * Successful Response
+    * Status Code: 201
+    * Headers:
+      * Content-Type: application/json
+    * Body:
 
+      ```json
+        { 
+          "clinicianId": 1,
+          "patientId": 1,
+          "senderIsClinician": false,
+          "body": "Dr. the exercises are really helping my shoulder!  Thank you!",
+          "createdAt": "2023-06-21 20:39:36",
+          "updatedAt": "2023-06-21 20:39:36"
+        }   
+      ```
+ * Error Response: Body validation errors
+  * Status Code: 400
+  * Headers:
+    * Content-Type: application/json
+  * Body:
 
+    ```json
+    {
+      "message": "Validation error",
+      "statusCode": 400,
+      "errors": {
+        "senderIsClinician": "senderIsClinician is required",
+        "body": "Message body can not be empty."
+      }
+    }
+    ```
+ 
+ * Error response: Couldn't find an message with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
 
+    ```json
+    {
+      "message": "Message couldn't be found",
+      "statusCode": 404
+    }
+    ```
 
+### Delete A Message
+  * Deletes an existing Message
+
+  * Require Authentication: true
+  * Require proper authorization: Message must belong to the current clinician-user
+  * Request
+    * Method: DELETE
+    * URL: /api/messages/:messageId
+    * Headers:
+      * Content-Type: application/json
+    * Body: none
+
+  * Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    { 
+      "message": "Successfully deleted",
+      "statusCode": 200
+    }   
+    ```
+
+ * Error response: Couldn't find a message with the specified id
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "message": "Message couldn't be found",
+      "statusCode": 404
+    }
+    ```
 
