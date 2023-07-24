@@ -1,1 +1,1 @@
-Welcome to the rehabPortal wiki!
+Welcome to the PT Connect wiki!
