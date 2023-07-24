@@ -1,4 +1,4 @@
-# rehabPortal
+# PT Connect
 
 ## USER AUTHENTICATION/AUTHORIZATION
 
