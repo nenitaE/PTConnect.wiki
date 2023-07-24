@@ -1,5 +1,5 @@
 # MVP LIST ______________________
-RehabPortal is a website for rehab professionals to interact with their patients.
+PT Connect is a website for physical therapists to interact with their patients.
 
 It allows _licensed clinicians_ to:
 * create and send personalized exercise prescriptions (HEP) to their patients
