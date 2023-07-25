@@ -669,13 +669,13 @@ Deletes an existing patient list.
       "statusCode": 404
     }
     ```
-### Create An Exercise Prescription for a patient based on the patient's id
-  * Creates and returns a new Exercise Prescription for a patient specified by patient id.
+### Create An Exercise Prescription 
+  * Creates and returns a new Exercise Prescription 
 
   * Require Authentication: true
   * Request
     * Method: POST
-    * URL: /api/patients/:patientId/exercisePrescriptions
+    * URL: /api/exercisePrescriptions
     * Headers:
       * Content-Type: application/json
     * Body:
