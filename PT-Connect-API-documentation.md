@@ -1167,13 +1167,12 @@ Deletes an existing patient list.
     ```
 
 ### Create A Message based on the sender's id
-  * Creates and returns a new Message specified by sender's id.
+  * Creates and returns a new Message 
 
   * Require Authentication: true
   * Request
     * Method: POST
-    * URL: /api/patients/:patientId/messages
-    * URL: /api/clinicians/:clinicianId/messages
+    * URL: /api/messages
     * Headers:
       * Content-Type: application/json
     * Body:
