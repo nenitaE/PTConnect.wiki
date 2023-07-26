@@ -884,13 +884,13 @@ Deletes an existing patient list.
             ]
       }    
     ```
-### Get all Exercises of an Exercise Prescription based on Exercise Prescription id
-  * Returns all the Exercises of an Exercise Prescription specified by exercise prescription id.
+### Get an Exercises based on Exercise id
+  * Return an exercises by exercise id.
 
   * Require Authentication: false
   * Request
       * Method: GET
-      * URL: /api/exercisePrescriptions/:exercisePrescriptionId/exercises
+      * URL: /api/exercises/:exerciseId
       * Body: none
 
   * Successful Response
@@ -932,7 +932,7 @@ Deletes an existing patient list.
             ]
       }    
     ```
- * Error response: Couldn't find an exercise prescription with the specified id
+ * Error response: Couldn't find an exercise with the specified id
   * Status Code: 404
   * Headers:
     * Content-Type: application/json
@@ -945,8 +945,8 @@ Deletes an existing patient list.
     }
     ```
 
-### Create An Exercise for an Exercise Prescription based on the exercise prescription's id
-  * Creates and returns a new Exercise for an Exercise Prescription specified by exercise prescription id.
+### Create An Exercise
+  * Creates and returns a new Exercise.
 
   * Require Authentication: true
   * Request
